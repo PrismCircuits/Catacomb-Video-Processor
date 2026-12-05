@@ -26,5 +26,7 @@ if [ -f "$BOOTCFG" ] && grep -Eq '^render_width = (1280|1920)$' "$BOOTCFG"; then
     sudo sed -i -E 's/^render_width = (1280|1920)$/render_width = 960/; s/^render_height = (720|1080)$/render_height = 540/' "$BOOTCFG" \
         && echo "Effects now render at 960x540 (edit render_width/height in $BOOTCFG to change)."
 fi
+# 0.1.30: the splash lasts 8 s (it was 2 s)
+if [ -f "$BOOTCFG" ] && grep -Eq "^splash_time = 2(\.0)?( .*)?$" "$BOOTCFG"; then sudo sed -i -E "s/^splash_time = 2(\.0)?/splash_time = 8.0/" "$BOOTCFG"; fi
 echo "Catacomb updated to version $(grep -o '[0-9.]*' "$DEST/vsynth/__init__.py" | tail -1). Starting the synth..."
 nohup "$DEST/run.sh" >/dev/null 2>&1 &

@@ -148,7 +148,7 @@ Scenes are stored in `~/.local/share/vsynth/scenes`.
 
 ## Splash picture
 
-The Catacomb picture shows on both screens while the synth loads, then fades into the output.
+The Catacomb picture shows on both screens while the synth loads and comes alive (slow zoom into the eye, colour cycling, melting ripples, glowing lettering) for 8 seconds, then fades into the output.
 To use a different picture, put a `splash.png` or `splash.jpg` (1920x1080 is best) in the
 `catacomb` folder on the SD card's boot partition. Settings: `splash`, `splash_time`, `splash_fade`.
 

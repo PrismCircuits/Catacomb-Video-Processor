@@ -439,8 +439,47 @@ in vec2 uv;
 out vec4 frag;
 uniform sampler2D t_src;
 uniform float u_alpha;
+uniform float u_t;        // seconds since the splash appeared
 uniform vec2 u_scale;     // fills the screen, cropping the image edges if the shapes differ
-void main() { frag = vec4(texture(t_src, (uv - 0.5) * u_scale + 0.5).rgb, u_alpha); }
+uniform vec2 u_focus;     // point the slow zoom moves into (the eye), image 0..1, y up
+
+vec3 hue_rot(vec3 c, float a) {
+    const mat3 toYIQ = mat3(0.299, 0.596, 0.211, 0.587, -0.274, -0.523, 0.114, -0.322, 0.312);
+    const mat3 toRGB = mat3(1.0, 1.0, 1.0, 0.956, -0.272, -1.106, 0.621, -0.647, 1.703);
+    vec3 y = toYIQ * c;
+    float h = atan(y.z, y.y) + a, ch = length(y.yz);
+    return toRGB * vec3(y.x, ch * cos(h), ch * sin(h));
+}
+
+void main() {
+    float t = u_t;
+    float ramp = smoothstep(0.0, 1.5, t);            // starts exactly as the still picture
+    vec2 p = (uv - 0.5) * u_scale + 0.5;
+    // slow push into the eye
+    float z = 1.0 - 0.10 * smoothstep(0.0, 9.0, t);
+    p = u_focus + (p - u_focus) * z;
+    // gentle melt: slow liquid ripples, stronger toward the bottom where the paint drips
+    float drip = 0.6 + 0.8 * (1.0 - p.y);
+    p += ramp * drip * vec2(0.0035 * sin(p.y * 17.0 + t * 1.3) + 0.002 * sin(p.y * 41.0 - t * 2.1),
+                            0.0045 * sin(p.x * 13.0 + t * 0.9) + 0.0025 * cos(p.x * 29.0 + t * 1.7));
+    // slight colour split that breathes
+    float ab = ramp * 0.0025 * (0.6 + 0.4 * sin(t * 1.7));
+    vec3 c = vec3(texture(t_src, p + vec2(ab, 0.0)).r, texture(t_src, p).g,
+                  texture(t_src, p - vec2(ab, 0.0)).b);
+    // colours cycle through the palette; the cream lettering keeps its colour
+    float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b));
+    float sat = mx - mn;
+    float colourful = smoothstep(0.12, 0.35, sat);
+    c = mix(c, clamp(hue_rot(c, ramp * t * 0.55), 0.0, 1.0), colourful);
+    // the CATACOMB lettering glows in a slow pulse
+    float letters = smoothstep(0.55, 0.8, mx) * (1.0 - smoothstep(0.12, 0.3, sat));
+    c += letters * ramp * 0.18 * (0.5 + 0.5 * sin(t * 2.6)) * vec3(1.0, 0.92, 0.8);
+    // soft breathing vignette and faint film flicker
+    float v = length((uv - 0.5) * vec2(1.6, 1.0));
+    c *= 1.0 - ramp * (0.18 + 0.06 * sin(t * 1.1)) * smoothstep(0.35, 1.0, v);
+    c *= 1.0 + ramp * 0.025 * sin(t * 37.0) * sin(t * 13.0);
+    frag = vec4(c, u_alpha);
+}
 """
 SPLASH_PATHS = ["/boot/firmware/catacomb/splash.png", "/boot/firmware/catacomb/splash.jpg",
                 "/boot/firmware/vsynth/splash.png", "/boot/firmware/vsynth/splash.jpg",
@@ -475,8 +514,10 @@ class SplashDrawer:
         self.prog = ctx.program(vertex_shader=VERT, fragment_shader=SPLASH_FRAG)
         self.vao = ctx.vertex_array(self.prog, [(ctx.buffer(QUAD.tobytes()), "2f", "in_vert")])
 
-    def draw(self, size, alpha=1.0, viewport=None):
+    def draw(self, size, alpha=1.0, viewport=None, t=0.0):
         vp = viewport or (0, 0, size[0], size[1])
+        self.prog["u_t"].value = t
+        self.prog["u_focus"].value = (0.48, 0.64)
         self.ctx.screen.use()
         self.ctx.viewport = vp
         win_aspect = vp[2] / max(vp[3], 1)
@@ -722,9 +763,10 @@ def run_windowed(cfg, windowed=False):
     swap_ms, gpu_probe = 0.0, 0.0
     cam_ids = [0, 0]
     stage_ms = {}
-    # Keep the splash up for at least splash_time seconds in all, then fade it into the synth
-    splash_hold = max(0.0, float(cfg.get("splash_time", 2.0)) - (time.monotonic() - t_splash))
+    # The splash lasts splash_time seconds in all (loading included), the last splash_fade
+    # of them fading into the synth
     splash_fade = max(0.05, float(cfg.get("splash_fade", 1.5)))
+    splash_hold = max(0.0, float(cfg.get("splash_time", 8.0)) - splash_fade - (time.monotonic() - t_splash))
     splash_start = time.monotonic()
 
     def splash_alpha(now):
@@ -750,10 +792,16 @@ def run_windowed(cfg, windowed=False):
         glfw.poll_events()
         t_cpu = time.monotonic()
         profiling = now - log_t >= 9.0 and not stage_ms    # time each GPU stage of one frame
-        if profiling:
-            app.engine.start_profile()
-        app.step(dt)
-        app.ui.submit(app.ui_state())     # the UI thread redraws right away if anything changed
+        covered = s_alpha >= 1.0      # splash fully on top: give its animation the whole GPU
+        if covered:
+            profiling = False
+            if app.ctrl:
+                app.ctrl.poll()       # keys and MIDI still work (Esc quits)
+        else:
+            if profiling:
+                app.engine.start_profile()
+            app.step(dt)
+            app.ui.submit(app.ui_state())     # the UI thread redraws right away if anything changed
         cpu_ms += (time.monotonic() - t_cpu) * 1000
         if now - log_t >= 9.9 and not gpu_probe:    # once per log line: time one frame on the GPU
             t_g = time.monotonic(); ctx.finish(); gpu_probe = (time.monotonic() - t_g) * 1000
@@ -761,7 +809,7 @@ def run_windowed(cfg, windowed=False):
         do_ctl = now - last_ctl >= ctl_interval * 0.9
         if do_ctl:
             last_ctl = now
-        if do_ctl or app.single_view == "control":
+        if (do_ctl or app.single_view == "control") and not covered:
             app.control_frame()
         if profiling:
             stage_ms = app.engine.end_profile()
@@ -779,9 +827,9 @@ def run_windowed(cfg, windowed=False):
         if s_alpha > 0.0 and "out" in splashes:
             if span_vps:
                 for vp in span_vps:
-                    splashes["out"].draw(size, s_alpha, vp)
+                    splashes["out"].draw(size, s_alpha, vp, now - t_splash)
             else:
-                splashes["out"].draw(size, s_alpha)
+                splashes["out"].draw(size, s_alpha, t=now - t_splash)
         if ctl_win and (do_ctl or s_alpha > 0.0):
             gl_flush()
             try:
@@ -789,7 +837,7 @@ def run_windowed(cfg, windowed=False):
                 ctl_size = glfw.get_framebuffer_size(ctl_win)
                 ctl_blit.draw(ctl_size)
                 if s_alpha > 0.0 and "ctl" in splashes:
-                    splashes["ctl"].draw(ctl_size, s_alpha)
+                    splashes["ctl"].draw(ctl_size, s_alpha, t=now - t_splash)
                 glfw.swap_buffers(ctl_win)
             except Exception as e:
                 print("control screen error, switching to one screen:", e, flush=True)

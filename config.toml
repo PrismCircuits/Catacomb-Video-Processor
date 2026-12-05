@@ -11,7 +11,7 @@ fullscreen_method = "positioned"  # "direct" is the other way to go fullscreen, 
 
 # Start-up picture. Put your own splash.png or splash.jpg next to this file to replace it.
 splash = true
-splash_time = 2.0    # seconds the picture stays up at least (it also covers the loading)
+splash_time = 8.0    # seconds the animated picture lasts in all (it also covers the loading)
 splash_fade = 1.5    # seconds to fade from the picture into the synth
 
 # What to show when only one screen is connected: "control" or "output" (H switches)
