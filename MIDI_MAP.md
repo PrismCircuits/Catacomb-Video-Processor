@@ -293,11 +293,26 @@ same when you load a scene. Shift+M on the control screen goes back to this char
 | 92 | web_camB_to_fb_rot | -1.000 to 1.000 |
 | 93 | web_fb_to_fb_rot | -1.000 to 1.000 |
 
+## Button notes (any channel)
+
+Change these numbers in config.toml. Note 0 may show as C-1 or C-2 depending on the maker.
+
+| Note | Action |
+| --- | --- |
+| 0 | MAP: hold it and turn a knob to put that knob on the selected parameter. Hold it and hit a pad to make that pad open the page on screen |
+| 1 to 18 | Open page 1 to 18: osc A, osc B, osc mix + color, mixer, strip cam A, strip cam B, strip feedback, feedback, output, lfo 1, lfo 2, lfo 3, lfo 4, env + clock + seq, macros, mod matrix, web sources, web patch |
+| 19 / 20 | Previous / next parameter on the page |
+| 21 | Selected parameter to zero (gains like contrast go to 1.0, "no change") |
+| 22 | Selected parameter back to its default |
+| 23 | Fade to black on / off (time: out_black_time on the output page) |
+| 24 | Zero the whole page on screen |
+| 25 | Reset every parameter to default |
+
 ## Other MIDI messages
 
 | Message | Action |
 | --- | --- |
-| Note on (any channel) | Fires the envelope, velocity sets its level |
+| Note on 26 and up (any channel) | Fires the envelope, velocity sets its level |
 | Program change 0 to 7 | Loads scene 1 to 8 |
 | Clock | Sets tempo for synced LFOs and the sequencer |
 | Start / Stop | Resets / pauses the sequencer |
