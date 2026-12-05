@@ -100,7 +100,8 @@ class Controller:
         for key, act, dflt in (("row_up_note", ("row", -1), 19), ("row_down_note", ("row", 1), 20),
                                ("zero_note", ("zero", 0), 21), ("reset_note", ("reset", 0), 22),
                                ("black_note", ("black", 0), 23), ("zero_page_note", ("zero_page", 0), 24),
-                               ("reset_all_note", ("reset_all", 0), 25)):
+                               ("reset_all_note", ("reset_all", 0), 25),
+                               ("page_prev_note", ("page_step", -1), 26), ("page_next_note", ("page_step", 1), 27)):
             n = int(cfg.get(key, dflt))
             if n >= 0:
                 self.note_actions[(0, n)] = act
@@ -247,6 +248,8 @@ class Controller:
                 act, val = self.note_action(m)
                 if act == "page":
                     app.go_page(app.bank.pages.index(val))
+                elif act == "page_step":
+                    app.go_page(app.page + val)
                 elif act == "row":
                     app.move_row(val)
                 elif act == "zero":
