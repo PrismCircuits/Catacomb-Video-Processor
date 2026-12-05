@@ -1,12 +1,12 @@
 #!/bin/bash
 # Boot straight into Catacomb with no desktop running behind it (faster), or go back.
-#   bash /opt/vsynth/kiosk.sh on     then  sudo reboot
-#   bash /opt/vsynth/kiosk.sh off    then  sudo reboot
+#   bash /opt/catacomb/kiosk.sh on     then  sudo reboot
+#   bash /opt/catacomb/kiosk.sh off    then  sudo reboot
 set -e
-DEST=${KIOSK_DEST:-/opt/vsynth}
+DEST=${KIOSK_DEST:-/opt/catacomb}
 CONF=${KIOSK_CONF:-/etc/lightdm/lightdm.conf}
 SESS=${KIOSK_SESSIONS:-/usr/share/xsessions}
-AUTO="$HOME/.config/autostart/vsynth.desktop"
+AUTO="$HOME/.config/autostart/catacomb.desktop"
 case "$1" in
 on)
     printf '[Desktop Entry]\nType=Application\nName=Catacomb (no desktop)\nExec=%s/kiosk-session.sh\n' "$DEST" \

@@ -1,7 +1,7 @@
 #!/bin/bash
 # Shows the Catacomb picture while the Pi boots (instead of the Raspberry Pi logo).
-#   bash /opt/vsynth/bootsplash.sh on     use the Catacomb picture
-#   bash /opt/vsynth/bootsplash.sh off    put the Raspberry Pi picture back
+#   bash /opt/catacomb/bootsplash.sh on     use the Catacomb picture
+#   bash /opt/catacomb/bootsplash.sh off    put the Raspberry Pi picture back
 # Takes about a minute (the boot files are rebuilt). Reboot afterwards to see it.
 set -e
 THEME=${BOOTSPLASH_THEME:-/usr/share/plymouth/themes/pix}

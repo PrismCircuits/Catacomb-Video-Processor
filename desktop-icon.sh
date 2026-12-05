@@ -1,6 +1,6 @@
 #!/bin/bash
 # Adds a Catacomb icon to the desktop and an entry to the Pi menu (Sound & Video).
-DEST=/opt/vsynth
+DEST=/opt/catacomb
 ENTRY="[Desktop Entry]
 Type=Application
 Name=Catacomb
@@ -10,9 +10,10 @@ Icon=$DEST/vsynth/assets/icon.png
 Terminal=false
 Categories=AudioVideo;Video;"
 mkdir -p "$HOME/Desktop" "$HOME/.local/share/applications"
-printf '%s\n' "$ENTRY" > "$HOME/Desktop/vsynth.desktop"
-printf '%s\n' "$ENTRY" > "$HOME/.local/share/applications/vsynth.desktop"
-chmod +x "$HOME/Desktop/vsynth.desktop" "$HOME/.local/share/applications/vsynth.desktop"
+rm -f "$HOME/Desktop/vsynth.desktop" "$HOME/.local/share/applications/vsynth.desktop"
+printf '%s\n' "$ENTRY" > "$HOME/Desktop/catacomb.desktop"
+printf '%s\n' "$ENTRY" > "$HOME/.local/share/applications/catacomb.desktop"
+chmod +x "$HOME/Desktop/catacomb.desktop" "$HOME/.local/share/applications/catacomb.desktop"
 # open desktop launchers without the "Execute / Open" question
 CONF="$HOME/.config/libfm/libfm.conf"
 mkdir -p "$(dirname "$CONF")"

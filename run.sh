@@ -1,5 +1,5 @@
 #!/bin/bash
-# Starts vsynth and restarts it if it crashes. Pressing Esc twice quits to the desktop.
+# Starts Catacomb and restarts it if it crashes. Pressing Esc twice quits to the desktop.
 DIR="$(cd "$(dirname "$0")" && pwd)"
 STATE="$HOME/.local/state/vsynth"
 mkdir -p "$STATE"

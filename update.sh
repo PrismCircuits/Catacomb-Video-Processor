@@ -1,14 +1,22 @@
 #!/bin/bash
-# Updates an installed vsynth (in /opt/vsynth) from this folder, without internet.
+# Updates an installed Catacomb (in /opt/catacomb) from this folder, without internet.
 # Run it from a USB stick:   bash /media/synth/*/catacomb-update-<version>/update.sh
 set -e
 SRC="$(cd "$(dirname "$0")" && pwd)"
-DEST=/opt/vsynth
+DEST=/opt/catacomb
+pkill -f "/opt/(vsynth|catacomb)/run.sh" 2>/dev/null || true
+pkill -f "python -m vsynth" 2>/dev/null || true
+# older installs used /opt/vsynth: move it to /opt/catacomb and leave a link so old commands still work
+if [ -d /opt/vsynth ] && [ ! -L /opt/vsynth ] && [ ! -e "$DEST" ]; then
+    echo "Moving Catacomb from /opt/vsynth to $DEST ..."
+    sudo mv /opt/vsynth "$DEST"
+    sudo ln -s "$DEST" /opt/vsynth
+fi
 if [ ! -d "$DEST/venv" ]; then
-    echo "vsynth is not installed in $DEST. Use install.sh instead."
+    echo "Catacomb is not installed in $DEST. Use install.sh instead."
     exit 1
 fi
-echo "Updating vsynth in $DEST ..."
+echo "Updating Catacomb in $DEST ..."
 pkill -f "$DEST/run.sh" 2>/dev/null || true
 pkill -f "python -m vsynth" 2>/dev/null || true
 sleep 1
@@ -18,6 +26,11 @@ for f in run.sh install.sh uninstall.sh update.sh desktop-icon.sh kiosk.sh kiosk
 done
 chmod +x "$DEST"/*.sh
 bash "$DEST/desktop-icon.sh" || true
+# start-up entries now point at /opt/catacomb
+for a in "$HOME/.config/autostart/vsynth.desktop" "$HOME/.config/autostart/vsynth.desktop.off"; do
+    [ -f "$a" ] && sed -i 's|/opt/vsynth/|/opt/catacomb/|g' "$a" && mv "$a" "${a/vsynth.desktop/catacomb.desktop}"
+done
+[ -f /usr/share/xsessions/catacomb.desktop ] && sudo sed -i 's|/opt/vsynth/|/opt/catacomb/|g' /usr/share/xsessions/catacomb.desktop
 # 0.1.21: effects render at 960x540 and are scaled up to the screens (the Pi 5 GPU could not
 # keep up at 1920x1080). Only changes the two values if they are still a size we set before.
 BOOTCFG=/boot/firmware/catacomb/config.toml

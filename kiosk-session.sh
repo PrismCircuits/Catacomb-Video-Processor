@@ -9,7 +9,7 @@ if [ "${#OUTS[@]}" -ge 2 ]; then
     xrandr --output "${OUTS[0]}" --auto --pos 0x0 --output "${OUTS[1]}" --auto --right-of "${OUTS[0]}" 2>/dev/null
 fi
 export CATACOMB_KIOSK=1
-/opt/vsynth/run.sh
+/opt/catacomb/run.sh
 # Quit on purpose, or it could not start: show the normal desktop
 # after quitting, open the normal Pi desktop on this same display
 for d in /usr/bin/startx-rpd /usr/bin/startlxde-pi /usr/bin/lxsession; do

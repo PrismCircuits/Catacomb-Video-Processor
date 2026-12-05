@@ -1,15 +1,9 @@
 # Catacomb: a video synthesizer for Raspberry Pi 5
 
-(Inside the Pi, the program keeps its technical name `vsynth`, such as `/opt/vsynth`,
-so updates keep working. You never need to type it except in the commands below.)
-
 Two video oscillators, two live camera inputs, a mixer with keys and cross key, a feedback loop,
 4 LFOs, an 8-slot mod matrix, a 16-step parameter-lock sequencer, and a pixel-by-pixel modulation
 web. One HDMI port shows the control screen, the other sends a clean picture to a projector.
 Every parameter has a MIDI CC (see `MIDI_MAP.md`). It starts by itself at power-on.
-
-> Version 0.1, first build. It was tested on a PC graphics emulator, not yet on a real Pi 5.
-> Things to check on hardware are listed at the end.
 
 ## What you need
 
@@ -20,31 +14,64 @@ Every parameter has a MIDI CC (see `MIDI_MAP.md`). It starts by itself at power-
 - A USB keyboard for setup, and any USB MIDI controller to play it
 - Internet (Wi-Fi or Ethernet) during the one-time install
 
-## Put it on an SD card
+## Install
 
-1. **Flash Raspberry Pi OS.** On your computer, open Raspberry Pi Imager, choose *Raspberry Pi 5*,
-   then *Raspberry Pi OS (64-bit)* (the one **with desktop**). In the settings, set a username and
-   password and your Wi-Fi, then write the card.
-2. **Copy the synth onto the card.** When Imager finishes, take the card out and put it back in.
-   A drive called `bootfs` appears. Copy the whole `catacomb` folder onto it, so you have
-   `bootfs/catacomb/install.sh`.
-3. **First boot.** Put the card in the Pi, connect both screens (control on **HDMI 0**, the port
-   next to the power socket; projector on **HDMI 1**), plug in the keyboard, and power on.
-4. **Install.** When the desktop appears, open *Terminal* and type:
+Start with a Raspberry Pi 5 running **Raspberry Pi OS (64-bit) with desktop**. If you need a fresh
+card: on your computer, open Raspberry Pi Imager, choose *Raspberry Pi 5*, then *Raspberry Pi OS
+(64-bit)*. In the settings, set a username, password and your Wi-Fi, and write the card.
 
-   ```
-   bash /boot/firmware/catacomb/install.sh
-   ```
+Connect both screens (control screen on **HDMI 0**, the port next to the power socket; projector on
+**HDMI 1**), a keyboard, and internet. Then pick one of these:
 
-   It takes 5 to 10 minutes. It installs the libraries, copies the program to `/opt/vsynth`, sets the
-   Pi to log in automatically, turns off screen blanking, and adds the synth to startup.
-5. **Reboot:** `sudo reboot`. From now on the synth starts by itself about 20 to 30 seconds after power-on.
+### Option A: download from GitHub (easiest)
 
-Settings live in `catacomb/config.toml` on the `bootfs` drive, so you can change them from any
-computer: which port is which, the render size, and which camera goes to input A and B.
+On the Pi, open *Terminal* and type:
 
-To update later, copy a new `catacomb` folder onto `bootfs` and run the install command again.
-Your saved scenes are kept.
+```
+git clone https://github.com/PrismCircuits/Catacomb-Video-Processor $HOME/catacomb
+bash $HOME/catacomb/install.sh
+sudo reboot
+```
+
+### Option B: copy it onto the SD card
+
+1. Unzip `catacomb.zip` on your computer. Put the SD card in the computer: a drive called `bootfs`
+   appears. Copy the whole `catacomb` folder onto it, so you have `bootfs/catacomb/install.sh`.
+2. Put the card in the Pi, start it, open *Terminal* and type:
+
+```
+bash /boot/firmware/catacomb/install.sh
+sudo reboot
+```
+
+Either way the install takes 5 to 10 minutes. It installs the libraries, puts Catacomb in
+`/opt/catacomb`, sets the Pi to log in automatically, turns off screen blanking, adds a Catacomb
+icon to the desktop and menu, and makes Catacomb start by itself about 20 to 30 seconds after power-on.
+
+## Settings
+
+The settings file is `/opt/catacomb/config.toml`. If you put a `catacomb` folder with a
+`config.toml` on the SD card's `bootfs` drive (`/boot/firmware/catacomb/config.toml` on the Pi),
+that one is used instead, and you can edit it from any computer. It sets which port is which,
+the render size, which camera goes to input A and B, the MIDI notes, and more.
+
+## Update
+
+- **From a USB stick:** copy the `catacomb-update-<version>` folder from the update zip onto a USB
+  stick, plug it into the Pi, and type (replace `synth` with your Pi username if it's different):
+
+  ```
+  bash /media/synth/*/catacomb-update-<version>/update.sh
+  ```
+
+- **From GitHub** (if you installed with Option A):
+
+  ```
+  cd $HOME/catacomb && git pull && bash install.sh
+  ```
+
+Your saved scenes and MIDI mappings are kept. Installs from before version 0.1.34 lived in
+`/opt/vsynth`; updating moves them to `/opt/catacomb` and keeps the old path working.
 
 ## Playing it
 
@@ -120,7 +147,7 @@ The mixer's A, B and underlay inputs can each be cam A, cam B, the oscillators, 
 | `/vs/clear` | none |
 | `/vs/freeze/a` or `/b` | 1 freezes, 0 releases |
 
-From a norns script: `osc.send({"vsynth.local", 10111}, "/vs/param/fb_zoom", {0.6})`
+From a norns script (use your Pi's hostname or IP address): `osc.send({"catacomb.local", 10111}, "/vs/param/fb_zoom", {0.6})`
 (use the Pi's hostname or IP address).
 
 ### Modulation
@@ -154,21 +181,21 @@ To use a different picture, put a `splash.png` or `splash.jpg` (1920x1080 is bes
 
 To also show it while the Pi itself boots (instead of the Raspberry Pi logo):
 
-    bash /opt/vsynth/bootsplash.sh on
+    bash /opt/catacomb/bootsplash.sh on
     sudo reboot
 
-`bash /opt/vsynth/bootsplash.sh off` puts the Raspberry Pi logo back.
+`bash /opt/catacomb/bootsplash.sh off` puts the Raspberry Pi logo back.
 
 ## Faster: start without the desktop
 
 Catacomb normally runs on top of the Raspberry Pi desktop. For the smoothest picture, let the Pi
 boot straight into Catacomb on a bare display, with no desktop drawing behind it:
 
-    bash /opt/vsynth/kiosk.sh on
+    bash /opt/catacomb/kiosk.sh on
     sudo reboot
 
 Quitting Catacomb (Esc twice) then opens the normal desktop, where Terminal works as usual.
-To go back to the old way: `bash /opt/vsynth/kiosk.sh off` and `sudo reboot`.
+To go back to the old way: `bash /opt/catacomb/kiosk.sh off` and `sudo reboot`.
 If the screen ever stays on a login page, log in as synth / synth and run the "off" command.
 
 ## Troubleshooting
@@ -185,11 +212,11 @@ If the screen ever stays on a login page, log in as synth / synth and run the "o
   (for example 960x540) or `control_fps`. A webcam in a dim room slows itself down to 15 fps or less,
   so more light also helps.
 - **Desktop icon:** the updater adds a Catacomb icon to the desktop and the menu (Sound & Video).
-  To add it by hand: `bash /opt/vsynth/desktop-icon.sh`
+  To add it by hand: `bash /opt/catacomb/desktop-icon.sh`
 - **Log file:** `~/.local/state/vsynth/vsynth.log`
-- **Run it by hand** (after quitting with Esc twice): `/opt/vsynth/run.sh`
-- **Test without screens:** `cd /opt/vsynth && venv/bin/python -m vsynth --headless 60` saves PNGs.
-- **Remove it:** `bash /opt/vsynth/uninstall.sh`
+- **Run it by hand** (after quitting with Esc twice): `/opt/catacomb/run.sh`
+- **Test without screens:** `cd /opt/catacomb && venv/bin/python -m vsynth --headless 60` saves PNGs.
+- **Remove it:** `bash /opt/catacomb/uninstall.sh`
 
 ## Not yet checked on a real Pi 5
 
