@@ -330,7 +330,7 @@ Change these numbers in config.toml. Names use C-1 for note 0 (most controllers)
 | 22 | A#0 | Selected parameter back to its default |
 | 23 | B0 | Fade to black on / off (time: out_black_time on the output page) |
 | 24 | C1 | Zero the whole page on screen |
-| 25 | C#1 | Reset every parameter to default |
+| 25 | C#1 | INIT: the whole synth to a clean start (camera A unprocessed on the output, cameras normal, no feedback, no modulation, everything neutral). Same as Shift+Backspace |
 | 26 | D1 | Previous page |
 | 27 | D#1 | Next page |
 | 28 | E1 | Pick a different MASTER knob: press it, then turn a knob (K on the keyboard does the same, Shift+K turns it off) |

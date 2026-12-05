@@ -211,7 +211,7 @@ class App:
             name = self.selected()
             self.ctrl.learn_target = None if self.ctrl.learn_target == name else name
         elif key == glfw.KEY_BACKSPACE and shift:
-            self.reset_all()
+            self.init_all()
         elif key == glfw.KEY_BACKSPACE:
             self.reset_selected()
         elif key == glfw.KEY_DELETE and self.lock_edit and shift:
@@ -287,8 +287,32 @@ class App:
             self.set_param_norm(name, p.to_norm(p.zero_value()))
         self.flash(f"zeroed page {self.bank.pages[self.page]}")
 
+    INIT_VALUES = {"mix_a_src": 0, "mix_b_src": 1, "mix_mode": 0, "mix_xfade": 0.0,
+                   "fb_amount": 0.0, "fb_zoom": 1.0, "fb_rot": 0.0, "fb_hue": 0.0, "fb_x": 0.0,
+                   "fb_y": 0.0, "fb_displace": 0.0, "fb_key": 0.0, "seq_on": 0}
+    INIT_NEUTRAL_PREFIXES = ("sa_", "sb_", "sf_", "out_", "web_", "macro", "mod")
+
+    def init_all(self):
+        """Initialize the whole synth: camera A straight to the output, cameras unprocessed,
+        no feedback, no modulation, no web, output untouched. Crossfade brings in camera B."""
+        self.bank.reset()
+        for name, p in self.bank.defs.items():
+            if name.startswith(self.INIT_NEUTRAL_PREFIXES) and name != "out_black_time":
+                self.bank.base[name] = p.to_norm(p.zero_value())
+        for name, v in self.INIT_VALUES.items():
+            if name in self.bank:
+                self.bank.base[name] = self.bank.defs[name].to_norm(v)
+        self.bank.locks.clear() if isinstance(self.bank.locks, dict) else None
+        self.mod.seq.load(None)
+        self.bank.compute()
+        if self.ctrl:
+            self.ctrl.cc_target.clear()
+            self.ctrl.catching.clear()
+        self.scene = None
+        self.flash("INIT: clean camera, everything neutral")
+
     def reset_all(self):
-        """Every parameter on every page back to its default (a clean start)."""
+        """Every parameter on every page back to its default (the start-up patch)."""
         self.bank.reset()
         self.mod.seq.load(None)
         if self.ctrl:

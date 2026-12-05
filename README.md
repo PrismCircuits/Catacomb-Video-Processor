@@ -69,7 +69,7 @@ The mixer's A, B and underlay inputs can each be cam A, cam B, the oscillators, 
 | Backspace | Reset the parameter to its default |
 | Delete or 0 | Set the parameter to zero. Contrast, gamma, saturation, colour gains, output fade and feedback zoom go to their "no change" value (1.0) instead, so the picture never goes black |
 | Shift+0 | Zero every parameter on this page, the same way (MIDI note 24). On a strip page this gives a clean, unprocessed camera |
-| Shift+Backspace | Reset every parameter on every page to its default, a clean start (MIDI note 25) |
+| Shift+Backspace | INIT: the whole synth to a clean start. Camera A unprocessed on the output (crossfade brings in camera B), cameras normal, no feedback, no modulation or web, output neutral (MIDI note 25) |
 | 1 to 8 | Load scene; **Shift+1 to 8** saves |
 | Space | Fire the envelope |
 | M | Choose the MIDI MAP button (then hit a pad). Shift+M resets all MIDI mappings |
@@ -98,7 +98,7 @@ The mixer's A, B and underlay inputs can each be cam A, cam B, the oscillators, 
   3 osc mix + color, 4 mixer, 5 strip cam A, 6 strip cam B, 7 strip feedback, 8 feedback, 9 output,
   10 to 13 lfo 1 to 4, 14 env + clock + seq, 15 macros, 16 mod matrix, 17 web sources, 18 web patch.
   Note 19 selects the previous parameter and note 20 the next one. Note 21 sets the selected
-  parameter to zero, and note 22 puts it back to its default. Note 23 is fade to black. Note 24 zeroes the whole page, note 25 resets everything to default. Notes 26 / 27 step to the previous / next page. Knobs never wait: if a knob isn't where the value is (after a scene load or reset), turning it makes the value glide smoothly to the knob in about 0.4 s (`knob_mode`, `catchup_time` in config.toml). **MASTER knob: CC 102** (any channel) always edits the selected parameter. Note 28, then turning a knob, picks a different knob for it (see `master_cc` and `master_mode` in config.toml).
+  parameter to zero, and note 22 puts it back to its default. Note 23 is fade to black. Note 24 zeroes the whole page, note 25 initializes the whole synth (clean camera A, everything neutral). Notes 26 / 27 step to the previous / next page. Knobs never wait: if a knob isn't where the value is (after a scene load or reset), turning it makes the value glide smoothly to the knob in about 0.4 s (`knob_mode`, `catchup_time` in config.toml). **MASTER knob: CC 102** (any channel) always edits the selected parameter. Note 28, then turning a knob, picks a different knob for it (see `master_cc` and `master_mode` in config.toml).
   To use your own pads instead, open a page, hold MAP and hit a pad: that pad now opens that page.
   Notes 0 to 25 never fire the envelope; every other note does.
 - MIDI learn (Enter) also works: press Enter, then move a knob.

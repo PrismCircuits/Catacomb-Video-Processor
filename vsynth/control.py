@@ -108,7 +108,8 @@ class Controller:
         for key, act, dflt in (("row_up_note", ("row", -1), 19), ("row_down_note", ("row", 1), 20),
                                ("zero_note", ("zero", 0), 21), ("reset_note", ("reset", 0), 22),
                                ("black_note", ("black", 0), 23), ("zero_page_note", ("zero_page", 0), 24),
-                               ("reset_all_note", ("reset_all", 0), 25),
+                               ("init_note", ("init", 0), 25),
+                               ("reset_all_note", ("reset_all", 0), -1),
                                ("page_prev_note", ("page_step", -1), 26), ("page_next_note", ("page_step", 1), 27),
                                ("master_learn_note", ("master_learn", 0), 28)):
             n = int(cfg.get(key, dflt))
@@ -323,6 +324,8 @@ class Controller:
                     app.zero_page()
                 elif act == "reset_all":
                     app.reset_all()
+                elif act == "init":
+                    app.init_all()
             elif down:
                 app.mod.env.trigger(m.velocity / 127.0)
         elif t == "program_change" and m.program < 8:

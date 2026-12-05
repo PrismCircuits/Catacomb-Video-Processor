@@ -54,9 +54,13 @@ zero_note = 21
 reset_note = 22
 # Note that toggles fade to black (the time is out_black_time on the output page)
 black_note = 23
-# Notes that zero the whole page on screen / reset every parameter to default
+# Note that zeroes the whole page on screen
 zero_page_note = 24
-reset_all_note = 25
+# INIT: the whole synth to a clean start (camera A unprocessed on the output, no feedback,
+# no modulation, everything neutral). Same as Shift+Backspace. C#1
+init_note = 25
+# Optional note that puts every parameter back to the start-up patch instead (-1 = none)
+reset_all_note = -1
 # Notes that step to the previous / next parameter page (D1 / D#1)
 page_prev_note = 26
 page_next_note = 27
