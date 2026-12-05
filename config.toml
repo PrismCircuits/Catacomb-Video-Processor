@@ -1,0 +1,71 @@
+# Catacomb settings. Edit this file on the SD card's boot partition
+# (/boot/firmware/catacomb/config.toml) from any computer; changes apply on the next start.
+
+# Which HDMI port shows what. HDMI-A-1 is the port next to the USB-C power socket.
+synth_output = "HDMI-A-2"     # clean picture for the projector
+control_output = "HDMI-A-1"   # control screen
+swap_screens = false          # set true if the two screens come up the wrong way round
+# One window across both screens (test: on some desktops both screens stay black).
+one_window = false
+fullscreen_method = "positioned"  # "direct" is the other way to go fullscreen, if a screen stays empty
+
+# Start-up picture. Put your own splash.png or splash.jpg next to this file to replace it.
+splash = true
+splash_time = 2.0    # seconds the picture stays up at least (it also covers the loading)
+splash_fade = 1.5    # seconds to fade from the picture into the synth
+
+# What to show when only one screen is connected: "control" or "output" (H switches)
+single_screen_start = "control"
+
+# Internal render size, scaled up smoothly to each screen. 960x540 is a quarter of the GPU work of 1080p;
+# 1280x720 or 1920x1080 look sharper but cost the GPU 1.8x or 4x as much.
+render_width = 960
+render_height = 540
+hdr_feedback = false          # 16-bit feedback buffer: smoother trails, more GPU load
+
+# Inputs: auto | picam | picam1 | usb | usb1 | usb2 | /dev/videoN | clips | test | test2 | none
+# auto picks: Pi camera(s), then USB capture/webcams, then clips on a USB drive, then a test pattern.
+input_a = "auto"
+input_b = "auto"
+# Folders searched for clips (USB drives mount under /media/<user>/<drive name>)
+clip_folders = ["/media/*/*"]
+# Camera capture size. Smaller = less delay and less CPU. 640x360 is quick and still looks good
+# on a projector; try [1280, 720] for more detail (the Pi has to decode every webcam frame).
+webcam_size = [640, 360]
+# Size the camera stages are processed at on the GPU (smaller = faster)
+camera_process_size = [960, 540]
+webcam_fps = 30
+picam_size = [1280, 720]
+
+# MIDI MAP button: hold this note and turn a knob to map it to the selected parameter.
+# Note number 0 (shown as C-1 or C-2 depending on the maker), any channel. -1 turns it off.
+# Pressing M on the control screen and hitting a pad picks a different one (that choice wins).
+midi_map_note = 0
+midi_map_channel = 0
+
+# Notes that open the 18 parameter pages: note 1 = osc A, 2 = osc B ... 18 = web patch (any channel).
+# -1 turns them off. Hold MAP and hit any pad to make that pad open the page on screen.
+page_note_start = 1
+# Notes that select the previous / next parameter on the page
+row_up_note = 19
+row_down_note = 20
+# Notes that set the selected parameter to zero / back to its default
+zero_note = 21
+reset_note = 22
+# Note that toggles fade to black (the time is out_black_time on the output page)
+black_note = 23
+# Notes that zero the whole page on screen / reset every parameter to default
+zero_page_note = 24
+reset_all_note = 25
+
+# Control screen refresh rate. Lower it if the synth output drops frames.
+control_fps = 60
+
+# Read USB keyboards directly, so keys work even if the synth window lost focus
+keyboard_direct = true
+
+# Network control (norns, TouchOSC, etc.)
+osc_port = 10111
+
+# Scene loaded at start (1-8), 0 for none
+start_scene = 1

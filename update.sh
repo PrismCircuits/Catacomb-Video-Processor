@@ -1,0 +1,30 @@
+#!/bin/bash
+# Updates an installed vsynth (in /opt/vsynth) from this folder, without internet.
+# Run it from a USB stick:   bash /media/synth/*/catacomb-update-<version>/update.sh
+set -e
+SRC="$(cd "$(dirname "$0")" && pwd)"
+DEST=/opt/vsynth
+if [ ! -d "$DEST/venv" ]; then
+    echo "vsynth is not installed in $DEST. Use install.sh instead."
+    exit 1
+fi
+echo "Updating vsynth in $DEST ..."
+pkill -f "$DEST/run.sh" 2>/dev/null || true
+pkill -f "python -m vsynth" 2>/dev/null || true
+sleep 1
+cp -r "$SRC/vsynth/." "$DEST/vsynth/"
+for f in run.sh install.sh uninstall.sh update.sh desktop-icon.sh kiosk.sh kiosk-session.sh bootsplash.sh config.toml README.md MIDI_MAP.md; do
+    [ -f "$SRC/$f" ] && cp "$SRC/$f" "$DEST/$f"
+done
+chmod +x "$DEST"/*.sh
+bash "$DEST/desktop-icon.sh" || true
+# 0.1.21: effects render at 960x540 and are scaled up to the screens (the Pi 5 GPU could not
+# keep up at 1920x1080). Only changes the two values if they are still a size we set before.
+BOOTCFG=/boot/firmware/catacomb/config.toml
+[ -f "$BOOTCFG" ] || BOOTCFG=/boot/firmware/vsynth/config.toml
+if [ -f "$BOOTCFG" ] && grep -Eq '^render_width = (1280|1920)$' "$BOOTCFG"; then
+    sudo sed -i -E 's/^render_width = (1280|1920)$/render_width = 960/; s/^render_height = (720|1080)$/render_height = 540/' "$BOOTCFG" \
+        && echo "Effects now render at 960x540 (edit render_width/height in $BOOTCFG to change)."
+fi
+echo "Catacomb updated to version $(grep -o '[0-9.]*' "$DEST/vsynth/__init__.py" | tail -1). Starting the synth..."
+nohup "$DEST/run.sh" >/dev/null 2>&1 &
