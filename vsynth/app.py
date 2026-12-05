@@ -736,6 +736,14 @@ def run_windowed(cfg, windowed=False):
         ctl_win = make("Catacomb control", ctl_mon, out_win) if (ctl_mon is not None or windowed) else None
     if windowed and ctl_win is None and span_vps is None:
         ctl_win = make("Catacomb control", None, out_win)
+    try:                       # taskbar / window icon: the Catacomb eye
+        from PIL import Image
+        icon = Image.open(os.path.join(HERE, "assets", "icon.png")).convert("RGBA").resize((128, 128))
+        for w in (out_win, ctl_win):
+            if w:
+                glfw.set_window_icon(w, 1, [icon])
+    except Exception as e:
+        print("window icon not set:", e, flush=True)
     glfw.make_context_current(out_win)
     glfw.swap_interval(1)
     try:

@@ -6,7 +6,7 @@ Type=Application
 Name=Catacomb
 Comment=Catacomb video synthesizer
 Exec=$DEST/run.sh
-Icon=applications-multimedia
+Icon=$DEST/vsynth/assets/icon.png
 Terminal=false
 Categories=AudioVideo;Video;"
 mkdir -p "$HOME/Desktop" "$HOME/.local/share/applications"
