@@ -295,24 +295,42 @@ same when you load a scene. Shift+M on the control screen goes back to this char
 
 ## Button notes (any channel)
 
-Change these numbers in config.toml. Note 0 may show as C-1 or C-2 depending on the maker.
+Change these numbers in config.toml. Names use C-1 for note 0 (most controllers). If yours calls note 0 "C-2", subtract 1 from each octave number.
 
-| Note | Action |
-| --- | --- |
-| 0 | MAP: hold it and turn a knob to put that knob on the selected parameter. Hold it and hit a pad to make that pad open the page on screen |
-| 1 to 18 | Open page 1 to 18: osc A, osc B, osc mix + color, mixer, strip cam A, strip cam B, strip feedback, feedback, output, lfo 1, lfo 2, lfo 3, lfo 4, env + clock + seq, macros, mod matrix, web sources, web patch |
-| 19 / 20 | Previous / next parameter on the page |
-| 21 | Selected parameter to zero (gains like contrast go to 1.0, "no change") |
-| 22 | Selected parameter back to its default |
-| 23 | Fade to black on / off (time: out_black_time on the output page) |
-| 24 | Zero the whole page on screen |
-| 25 | Reset every parameter to default |
+| Note | Name | Action |
+| --- | --- | --- |
+| 0 | C-1 | MAP: hold it and turn a knob to put that knob on the selected parameter. Hold it and hit a pad to make that pad open the page on screen |
+| 1 | C#-1 | Open page 1: osc A |
+| 2 | D-1 | Open page 2: osc B |
+| 3 | D#-1 | Open page 3: osc mix + color |
+| 4 | E-1 | Open page 4: mixer |
+| 5 | F-1 | Open page 5: strip cam A |
+| 6 | F#-1 | Open page 6: strip cam B |
+| 7 | G-1 | Open page 7: strip feedback |
+| 8 | G#-1 | Open page 8: feedback |
+| 9 | A-1 | Open page 9: output |
+| 10 | A#-1 | Open page 10: lfo 1 |
+| 11 | B-1 | Open page 11: lfo 2 |
+| 12 | C0 | Open page 12: lfo 3 |
+| 13 | C#0 | Open page 13: lfo 4 |
+| 14 | D0 | Open page 14: env + clock + seq |
+| 15 | D#0 | Open page 15: macros |
+| 16 | E0 | Open page 16: mod matrix |
+| 17 | F0 | Open page 17: web sources |
+| 18 | F#0 | Open page 18: web patch |
+| 19 | G0 | Previous parameter on the page |
+| 20 | G#0 | Next parameter on the page |
+| 21 | A0 | Selected parameter to zero (gains like contrast go to 1.0, "no change") |
+| 22 | A#0 | Selected parameter back to its default |
+| 23 | B0 | Fade to black on / off (time: out_black_time on the output page) |
+| 24 | C1 | Zero the whole page on screen |
+| 25 | C#1 | Reset every parameter to default |
 
 ## Other MIDI messages
 
 | Message | Action |
 | --- | --- |
-| Note on 26 and up (any channel) | Fires the envelope, velocity sets its level |
+| Note on 26 (D1) and up (any channel) | Fires the envelope, velocity sets its level |
 | Program change 0 to 7 | Loads scene 1 to 8 |
 | Clock | Sets tempo for synced LFOs and the sequencer |
 | Start / Stop | Resets / pauses the sequencer |
