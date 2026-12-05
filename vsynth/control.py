@@ -90,6 +90,14 @@ class Controller:
         self.map_done = None                       # (ch, cc) mapped during this hold
         self.note_learn = False                    # M key: next note becomes the MAP button
         self.cc_target = {}                        # name -> knob position, approached smoothly
+        # MASTER knob: always edits the selected parameter. (ch, cc) or None; K / note 28 learns it
+        self.master = None
+        mc = int(cfg.get("master_cc", -1))
+        if mc >= 0:
+            self.master = (int(cfg.get("master_channel", 1)), mc)
+        self.master_mode = str(cfg.get("master_mode", "delta"))   # delta / jump / relative
+        self.master_learn = False
+        self.master_last = None
         self._smooth_t = time.monotonic()
         # notes that jump to pages / move the selection: (ch or 0 = any, note) -> action
         self.note_actions = {}
@@ -101,7 +109,8 @@ class Controller:
                                ("zero_note", ("zero", 0), 21), ("reset_note", ("reset", 0), 22),
                                ("black_note", ("black", 0), 23), ("zero_page_note", ("zero_page", 0), 24),
                                ("reset_all_note", ("reset_all", 0), 25),
-                               ("page_prev_note", ("page_step", -1), 26), ("page_next_note", ("page_step", 1), 27)):
+                               ("page_prev_note", ("page_step", -1), 26), ("page_next_note", ("page_step", 1), 27),
+                               ("master_learn_note", ("master_learn", 0), 28)):
             n = int(cfg.get(key, dflt))
             if n >= 0:
                 self.note_actions[(0, n)] = act
@@ -136,10 +145,13 @@ class Controller:
                            if a == "page" and v in self.bank.pages}
         if d.get("map_note"):
             self.map_note = self.learned_note = tuple(int(x) for x in d["map_note"])
+        if d.get("master"):
+            self.master = tuple(int(x) for x in d["master"])
 
     def save_map(self):
         d = {"map": [[ch, c, n] for (ch, c), n in sorted(self.user_map.items())],
              "map_note": list(self.learned_note) if self.learned_note else None,
+             "master": list(self.master) if self.master else None,
              "notes": [[ch, n, a, v] for (ch, n), (a, v) in sorted(self.user_notes.items())]}
         try:
             os.makedirs(os.path.dirname(self.map_file), exist_ok=True)
@@ -157,6 +169,40 @@ class Controller:
         self.pickup.discard(name)
         self.save_map()
         self.app.flash(f"mapped ch{key[0]} cc{key[1]} -> {name}")
+
+    def set_master(self, key):
+        self.master, self.master_last, self.master_learn = key, None, False
+        self.save_map()
+        self.app.flash(f"MASTER knob = ch{key[0]} cc{key[1]}: it edits the selected parameter"
+                       if key else "MASTER knob off")
+
+    def master_turn(self, value):
+        """MASTER knob moved: change the selected parameter. In delta mode the knob nudges the
+        value by how far it turned, so selecting another parameter never makes it jump."""
+        app = self.app
+        name = app.selected()
+        if name not in self.bank:
+            return
+        p = self.bank.defs[name]
+        cur = self.cc_target.get(name, self.bank.base[name])
+        if self.master_mode == "jump":
+            new = value / 127.0
+        elif self.master_mode == "relative":       # endless encoders: 1..63 up, 65..127 down
+            step = value if value < 64 else value - 128
+            new = cur + step * (1.0 / max(p.hi - p.lo, 1) if p.integer else 0.004)
+        else:
+            last, self.master_last = self.master_last, value
+            if last is None:
+                return
+            new = cur + (value - last) / 127.0
+        new = min(1.0, max(0.0, new))
+        self.pickup.discard(name)
+        if p.integer or app.lock_edit:
+            self.cc_target.pop(name, None)
+            app.set_param_norm(name, new)
+        else:
+            self.cc_target[name] = new
+        self.last_cc_name = name
 
     def reset_map(self):
         self.user_map = {}
@@ -178,6 +224,8 @@ class Controller:
     def mode_text(self):
         if self.note_learn:
             return "press a MIDI note or pad to make it the MAP button"
+        if self.master_learn:
+            return "turn a knob to make it the MASTER knob (K again cancels)"
         if self.map_held:
             return f"MAP: turn a knob for {self.app.selected()}, or hit a pad for this page"
         if self.learn_target:
@@ -248,6 +296,8 @@ class Controller:
                 act, val = self.note_action(m)
                 if act == "page":
                     app.go_page(app.bank.pages.index(val))
+                elif act == "master_learn":
+                    self.master_learn = not self.master_learn
                 elif act == "page_step":
                     app.go_page(app.page + val)
                 elif act == "row":
@@ -269,6 +319,13 @@ class Controller:
         elif t == "control_change":
             key = (m.channel + 1, m.control)
             n = m.value / 127.0
+            if self.master_learn:
+                self.set_master(key)
+                self.master_last = m.value
+                return
+            if key == self.master:
+                self.master_turn(m.value)
+                return
             if self.map_held and self.map_done != (key, app.selected()):
                 self.map_done = (key, app.selected())   # still held: pick another row to map more knobs
                 self.assign(key, app.selected())

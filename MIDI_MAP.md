@@ -327,12 +327,13 @@ Change these numbers in config.toml. Names use C-1 for note 0 (most controllers)
 | 25 | C#1 | Reset every parameter to default |
 | 26 | D1 | Previous page |
 | 27 | D#1 | Next page |
+| 28 | E1 | Pick the MASTER knob: press it, then turn a knob. That knob then always edits the selected parameter (K on the keyboard does the same, Shift+K turns it off) |
 
 ## Other MIDI messages
 
 | Message | Action |
 | --- | --- |
-| Note on 28 (E1) and up (any channel) | Fires the envelope, velocity sets its level |
+| Note on 29 (F1) and up (any channel) | Fires the envelope, velocity sets its level |
 | Program change 0 to 7 | Loads scene 1 to 8 |
 | Clock | Sets tempo for synced LFOs and the sequencer |
 | Start / Stop | Resets / pauses the sequencer |

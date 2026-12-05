@@ -172,7 +172,7 @@ class App:
                   28: "ENTER", 96: "KP_ENTER", 14: "BACKSPACE", 111: "DELETE", 57: "SPACE",
                   46: "C", 30: "A", 48: "B", 49: "N", 19: "R", 38: "L", 31: "S", 35: "H",
                   51: "COMMA", 52: "PERIOD", 2: "1", 3: "2", 4: "3", 5: "4", 6: "5", 7: "6",
-                  8: "7", 9: "8", 50: "M", 11: "0", 33: "F"}
+                  8: "7", 9: "8", 50: "M", 11: "0", 33: "F", 37: "K"}
 
     def on_linux_key(self, code, shift):
         import glfw
@@ -245,6 +245,11 @@ class App:
                 self.ctrl.reset_map()
             else:
                 self.ctrl.note_learn = not self.ctrl.note_learn
+        elif key == glfw.KEY_K and self.ctrl:
+            if shift:
+                self.ctrl.set_master(None)
+            else:
+                self.ctrl.master_learn = not self.ctrl.master_learn
         elif key == glfw.KEY_F:
             self.toggle_black()
         elif key == glfw.KEY_H:
