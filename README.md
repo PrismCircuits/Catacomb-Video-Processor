@@ -98,7 +98,7 @@ The mixer's A, B and underlay inputs can each be cam A, cam B, the oscillators, 
   3 osc mix + color, 4 mixer, 5 strip cam A, 6 strip cam B, 7 strip feedback, 8 feedback, 9 output,
   10 to 13 lfo 1 to 4, 14 env + clock + seq, 15 macros, 16 mod matrix, 17 web sources, 18 web patch.
   Note 19 selects the previous parameter and note 20 the next one. Note 21 sets the selected
-  parameter to zero, and note 22 puts it back to its default. Note 23 is fade to black. Note 24 zeroes the whole page, note 25 resets everything to default. Notes 26 / 27 step to the previous / next page. Note 28, then turning a knob, makes that knob the MASTER knob: it always edits the selected parameter (see `master_mode` in config.toml).
+  parameter to zero, and note 22 puts it back to its default. Note 23 is fade to black. Note 24 zeroes the whole page, note 25 resets everything to default. Notes 26 / 27 step to the previous / next page. **MASTER knob: CC 102** (any channel) always edits the selected parameter. Note 28, then turning a knob, picks a different knob for it (see `master_cc` and `master_mode` in config.toml).
   To use your own pads instead, open a page, hold MAP and hit a pad: that pad now opens that page.
   Notes 0 to 25 never fire the envelope; every other note does.
 - MIDI learn (Enter) also works: press Enter, then move a knob.

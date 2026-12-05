@@ -61,11 +61,12 @@ reset_all_note = 25
 page_prev_note = 26
 page_next_note = 27
 
-# MASTER knob: one knob that always edits the selected parameter.
-# Easiest: press K on the keyboard (or MIDI note 28 = E1), then turn the knob you want.
-# Or set it here: master_channel 1..16 and master_cc 0..127 (-1 = none). Shift+K turns it off.
-master_cc = -1
-master_channel = 1
+# MASTER knob: a MIDI CC that always edits the selected (highlighted) parameter.
+# Default: CC 102 on any channel. Set your controller's knob to send CC 102.
+# master_channel 0 = any channel, or 1..16. master_cc -1 turns it off.
+# You can also press K (or MIDI note 28 = E1) and turn a knob to make that knob the master.
+master_cc = 102
+master_channel = 0
 # "delta": the knob nudges the value by how far you turn it, so nothing jumps when you
 #          select another parameter (best for normal knobs)
 # "jump": the value goes straight to the knob position

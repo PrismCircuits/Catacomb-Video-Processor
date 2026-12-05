@@ -293,6 +293,12 @@ same when you load a scene. Shift+M on the control screen goes back to this char
 | 92 | web_camB_to_fb_rot | -1.000 to 1.000 |
 | 93 | web_fb_to_fb_rot | -1.000 to 1.000 |
 
+## MASTER knob: CC 102 (any channel)
+
+CC 102 always edits the selected (highlighted) parameter, on every page. Set one knob on your
+controller to send CC 102. Change the number with `master_cc` in config.toml, or press K /
+note 28 (E1) and turn a knob to pick it.
+
 ## Button notes (any channel)
 
 Change these numbers in config.toml. Names use C-1 for note 0 (most controllers). If yours calls note 0 "C-2", subtract 1 from each octave number.
@@ -327,7 +333,7 @@ Change these numbers in config.toml. Names use C-1 for note 0 (most controllers)
 | 25 | C#1 | Reset every parameter to default |
 | 26 | D1 | Previous page |
 | 27 | D#1 | Next page |
-| 28 | E1 | Pick the MASTER knob: press it, then turn a knob. That knob then always edits the selected parameter (K on the keyboard does the same, Shift+K turns it off) |
+| 28 | E1 | Pick a different MASTER knob: press it, then turn a knob (K on the keyboard does the same, Shift+K turns it off) |
 
 ## Other MIDI messages
 

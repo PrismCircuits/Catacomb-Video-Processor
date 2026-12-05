@@ -92,9 +92,9 @@ class Controller:
         self.cc_target = {}                        # name -> knob position, approached smoothly
         # MASTER knob: always edits the selected parameter. (ch, cc) or None; K / note 28 learns it
         self.master = None
-        mc = int(cfg.get("master_cc", -1))
+        mc = int(cfg.get("master_cc", 102))          # CC 102 on any channel (no chart CC uses it)
         if mc >= 0:
-            self.master = (int(cfg.get("master_channel", 1)), mc)
+            self.master = (int(cfg.get("master_channel", 0)), mc)   # channel 0 = any
         self.master_mode = str(cfg.get("master_mode", "delta"))   # delta / jump / relative
         self.master_learn = False
         self.master_last = None
@@ -173,7 +173,7 @@ class Controller:
     def set_master(self, key):
         self.master, self.master_last, self.master_learn = key, None, False
         self.save_map()
-        self.app.flash(f"MASTER knob = ch{key[0]} cc{key[1]}: it edits the selected parameter"
+        self.app.flash(f"MASTER knob = cc{key[1]} on ch{key[0]}: it edits the selected parameter"
                        if key else "MASTER knob off")
 
     def master_turn(self, value):
@@ -323,7 +323,7 @@ class Controller:
                 self.set_master(key)
                 self.master_last = m.value
                 return
-            if key == self.master:
+            if self.master and m.control == self.master[1] and self.master[0] in (0, key[0]):
                 self.master_turn(m.value)
                 return
             if self.map_held and self.map_done != (key, app.selected()):
