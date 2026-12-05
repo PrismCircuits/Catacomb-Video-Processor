@@ -67,11 +67,16 @@ page_next_note = 27
 # You can also press K (or MIDI note 28 = E1) and turn a knob to make that knob the master.
 master_cc = 102
 master_channel = 0
-# "delta": the knob nudges the value by how far you turn it, so nothing jumps when you
-#          select another parameter (best for normal knobs)
-# "jump": the value goes straight to the knob position
+# "jump": the value glides to the knob position (catch-up, like every other knob)
+# "delta": the knob nudges the value by how far you turn it
 # "relative": for endless encoders that send 1..63 for right turns and 65..127 for left
-master_mode = "delta"
+master_mode = "jump"
+
+# How knobs behave when they don't match the value (after loading a scene, a reset, etc.):
+# "catchup": the value glides smoothly to the knob as soon as you turn it
+# "pickup": the knob does nothing until it passes the current value
+knob_mode = "catchup"
+catchup_time = 0.4   # seconds for that glide
 master_learn_note = 28
 
 # Control screen refresh rate. Lower it if the synth output drops frames.

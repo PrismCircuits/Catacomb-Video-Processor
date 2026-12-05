@@ -95,7 +95,7 @@ class Controller:
         mc = int(cfg.get("master_cc", 102))          # CC 102 on any channel (no chart CC uses it)
         if mc >= 0:
             self.master = (int(cfg.get("master_channel", 0)), mc)   # channel 0 = any
-        self.master_mode = str(cfg.get("master_mode", "delta"))   # delta / jump / relative
+        self.master_mode = str(cfg.get("master_mode", "jump"))    # jump (glides) / delta / relative
         self.master_learn = False
         self.master_last = None
         self._smooth_t = time.monotonic()
@@ -121,7 +121,10 @@ class Controller:
             self.map_note = (int(cfg.get("midi_map_channel", 0)), cfg_note)   # channel 0 = any
         self.load_map()                                   # a button picked with M wins
         self.learn_target = None
-        self.pickup = set()                        # soft takeover after scene load
+        self.pickup = set()                        # soft takeover (only in knob_mode = "pickup")
+        self.knob_mode = str(cfg.get("knob_mode", "catchup"))
+        self.catchup_time = max(0.02, float(cfg.get("catchup_time", 0.4)))
+        self.catching = set()                      # parameters gliding a long way to their knob
         self.last_cc = {}
         self.last_cc_name = ""
         self.midi = MidiIn(self.q)
@@ -233,22 +236,30 @@ class Controller:
         return None
 
     def smooth(self):
-        """Glide toward knob positions so 7-bit CC steps don't show as jumps (about 25 ms)."""
+        """Glide toward knob positions. Small moves follow in about 25 ms, so 7-bit CC steps
+        don't show. When the knob is far from the value (after a scene load, a reset, or
+        selecting another parameter for the master knob), the value glides over to the knob
+        in about catchup_time seconds instead of jumping."""
         now = time.monotonic()
-        dt, self._smooth_t = now - self._smooth_t, now
+        dt, self._smooth_t = min(now - self._smooth_t, 0.05), now
         if not self.cc_target:
             return
-        k = min(1.0, dt / 0.025)
+        k_fast = min(1.0, dt / 0.025)
+        k_slow = min(1.0, dt / (self.catchup_time / 3.0))
         done = []
         for name, target in self.cc_target.items():
             cur = self.bank.base[name]
+            if abs(target - cur) > 0.06:
+                self.catching.add(name)
             if abs(target - cur) < 0.0005 or self.app.lock_edit:
                 self.app.set_param_norm(name, target)
                 done.append(name)
             else:
+                k = k_slow if name in self.catching else k_fast
                 self.app.set_param_norm(name, cur + (target - cur) * k)
         for name in done:
             del self.cc_target[name]
+            self.catching.discard(name)
 
     # ------------------------------------------------------------ events
     def poll(self):
@@ -335,6 +346,8 @@ class Controller:
             name = self.cc_map.get(key)
             if not name:
                 return
+            if self.knob_mode != "pickup":
+                self.pickup.discard(name)
             if name in self.pickup:   # soft takeover: wait until the knob reaches the value
                 base = self.bank.base[name]
                 last = self.last_cc.get(name)
