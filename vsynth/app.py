@@ -465,7 +465,9 @@ uniform sampler2D t_src;
 uniform float u_alpha;
 uniform float u_t;        // seconds since the splash appeared
 uniform vec2 u_scale;     // fills the screen, cropping the image edges if the shapes differ
-uniform vec2 u_focus;     // point the slow zoom moves into (the eye), image 0..1, y up
+uniform vec2 u_iris;      // centre of the iris, image 0..1, y up
+uniform vec2 u_gaze;      // where the eye looks: offset of the iris, image 0..1
+uniform float u_img_aspect;
 
 vec3 hue_rot(vec3 c, float a) {
     const mat3 toYIQ = mat3(0.299, 0.596, 0.211, 0.587, -0.274, -0.523, 0.114, -0.322, 0.312);
@@ -479,9 +481,11 @@ void main() {
     float t = u_t;
     float ramp = smoothstep(0.0, 1.5, t);            // starts exactly as the still picture
     vec2 p = (uv - 0.5) * u_scale + 0.5;
-    // slow push into the eye
-    float z = 1.0 - 0.10 * smoothstep(0.0, 9.0, t);
-    p = u_focus + (p - u_focus) * z;
+    // the eye looks around: the iris slides inside the eye, the lids and lashes stay put
+    vec2 dv = (p - u_iris) * vec2(u_img_aspect, 1.0);
+    float d = length(dv * vec2(0.8, 1.2));
+    float move = 1.0 - smoothstep(0.17, 0.31, d);
+    p -= u_gaze * move;
     // gentle melt: slow liquid ripples, stronger toward the bottom where the paint drips
     float drip = 0.6 + 0.8 * (1.0 - p.y);
     p += ramp * drip * vec2(0.0035 * sin(p.y * 17.0 + t * 1.3) + 0.002 * sin(p.y * 41.0 - t * 2.1),
@@ -531,6 +535,23 @@ def load_splash(ctx, cfg):
 class SplashDrawer:
     """Draws the splash picture over a window, faded by alpha (made per window context)."""
 
+    # where the eye looks over time: (seconds, x, y), offsets in image units, y up
+    GAZE = [(0.0, 0.0, 0.0), (1.2, 0.0, 0.0), (1.7, -0.045, 0.004), (2.6, -0.045, 0.004),
+            (3.1, 0.05, -0.006), (4.0, 0.05, -0.006), (4.5, 0.025, 0.018), (5.3, 0.025, 0.018),
+            (5.8, -0.03, -0.012), (6.4, -0.03, -0.012), (6.9, 0.0, 0.0)]
+
+    @classmethod
+    def gaze(cls, t):
+        g = cls.GAZE
+        if t >= g[-1][0]:
+            return g[-1][1:]
+        for (t0, x0, y0), (t1, x1, y1) in zip(g, g[1:]):
+            if t0 <= t < t1:
+                a = (t - t0) / (t1 - t0)
+                a = a * a * (3 - 2 * a)          # quick eye movement, eases in and out
+                return (x0 + (x1 - x0) * a, y0 + (y1 - y0) * a)
+        return (0.0, 0.0)
+
     def __init__(self, ctx, tex):
         from .shaders import VERT
         from .engine import QUAD
@@ -541,7 +562,9 @@ class SplashDrawer:
     def draw(self, size, alpha=1.0, viewport=None, t=0.0):
         vp = viewport or (0, 0, size[0], size[1])
         self.prog["u_t"].value = t
-        self.prog["u_focus"].value = (0.48, 0.64)
+        self.prog["u_iris"].value = (0.478, 0.681)
+        self.prog["u_gaze"].value = self.gaze(t)
+        self.prog["u_img_aspect"].value = self.tex.width / max(self.tex.height, 1)
         self.ctx.screen.use()
         self.ctx.viewport = vp
         win_aspect = vp[2] / max(vp[3], 1)
