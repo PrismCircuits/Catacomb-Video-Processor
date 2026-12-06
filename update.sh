@@ -31,7 +31,7 @@ sleep 1
 rm -rf "$DEST/vsynth"
 mkdir -p "$DEST/catacomb"
 cp -r "$SRC/catacomb/." "$DEST/catacomb/"
-for f in run.sh install.sh uninstall.sh update.sh desktop-icon.sh kiosk.sh kiosk-session.sh bootsplash.sh config.toml README.md MIDI_MAP.md; do
+for f in run.sh install.sh uninstall.sh update.sh desktop-icon.sh kiosk.sh kiosk-session.sh bootsplash.sh config.toml README.md MIDI_MAP.md VERSION.txt; do
     [ -f "$SRC/$f" ] && cp "$SRC/$f" "$DEST/$f"
 done
 chmod +x "$DEST"/*.sh
