@@ -20,14 +20,15 @@ from .sources import open_sources
 from .ui import ControlUI, gl_layout, meters
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-CONFIG_PATHS = ["/boot/firmware/catacomb/config.toml", "/boot/firmware/vsynth/config.toml", os.path.expanduser("~/.config/vsynth/config.toml"),
+CONFIG_PATHS = ["/boot/firmware/catacomb/config.toml", "/boot/firmware/vsynth/config.toml", os.path.expanduser("~/.config/catacomb/config.toml"),
+                os.path.expanduser("~/.config/vsynth/config.toml"),
                 os.path.join(HERE, "..", "config.toml")]
 # 3-letter names shown next to a parameter for each mod matrix source routed to it
 SRC_TAGS = {"lfo1": "LF1", "lfo2": "LF2", "lfo3": "LF3", "lfo4": "LF4", "env": "ENV",
             "random": "RND", "seq step": "SEQ", "macro1": "MC1", "macro2": "MC2",
             "macro3": "MC3", "macro4": "MC4", "camA bright": "ABR", "camA motion": "AMO",
             "camA hue": "AHU", "camB bright": "BBR", "camB motion": "BMO", "camB hue": "BHU"}
-DATA_DIR = os.path.expanduser("~/.local/share/vsynth")
+DATA_DIR = os.path.expanduser("~/.local/share/catacomb")
 
 
 def _parse_toml_forgiving(text):
@@ -955,7 +956,7 @@ def main(argv=None):
     ap.add_argument("--windowed", action="store_true", help="normal windows instead of fullscreen (desktop testing)")
     ap.add_argument("--headless", type=int, metavar="FRAMES", help="render FRAMES frames with no display and save PNGs")
     ap.add_argument("--scene", type=int, help="load this scene at start")
-    ap.add_argument("--out", default="vsynth-render")
+    ap.add_argument("--out", default="catacomb-render")
     a = ap.parse_args(argv)
     cfg = load_config(a.config)
     if a.scene:

@@ -3,7 +3,7 @@
 Channels group modules so one controller page covers one module. The three
 processing strips (channels 3, 4 and 5) list their controls in the same order,
 so the same CC number moves the same control on each strip.
-Run `python3 -m vsynth.midimap` to print the chart.
+Run `python3 -m catacomb.midimap` to print the chart.
 """
 CC_POOL = [c for c in range(1, 120) if c not in (6, 32, 38) + tuple(range(96, 102))
            and not 33 <= c <= 63]   # skip data entry, bank LSB, 14-bit LSB range, NRPN/RPN
@@ -41,7 +41,7 @@ def chart(bank):
     m = default_map(bank)
     lines = ["# Default MIDI CC map", "",
              "Every parameter has a CC. Your own mappings (MAP button or Enter on the control screen)",
-             "override any entry. They are saved in ~/.local/share/vsynth/midi_map.json and stay the",
+             "override any entry. They are saved in ~/.local/share/catacomb/midi_map.json and stay the",
              "same when you load a scene. Shift+M on the control screen goes back to this chart.", ""]
     for ch, pages in CHANNEL_PAGES.items():
         lines += [f"## Channel {ch}: {', '.join(pages)}", "", "| CC | Parameter | Range |", "| --- | --- | --- |"]

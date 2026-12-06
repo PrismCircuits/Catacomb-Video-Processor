@@ -1,7 +1,7 @@
 # Default MIDI CC map
 
 Every parameter has a CC. Your own mappings (MAP button or Enter on the control screen)
-override any entry. They are saved in ~/.local/share/vsynth/midi_map.json and stay the
+override any entry. They are saved in ~/.local/share/catacomb/midi_map.json and stay the
 same when you load a scene. Shift+M on the control screen goes back to this chart.
 
 ## Channel 1: osc A, osc B

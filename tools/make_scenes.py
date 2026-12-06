@@ -1,7 +1,7 @@
 """Writes the factory scenes into ./scenes (run from the project folder)."""
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from vsynth.params import ParamBank, MOD_SOURCES, SOURCES, MIX_MODES
+from catacomb.params import ParamBank, MOD_SOURCES, SOURCES, MIX_MODES
 
 bank = ParamBank()
 out = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scenes")

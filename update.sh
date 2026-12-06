@@ -5,7 +5,7 @@ set -e
 SRC="$(cd "$(dirname "$0")" && pwd)"
 DEST=/opt/catacomb
 pkill -f "/opt/(vsynth|catacomb)/run.sh" 2>/dev/null || true
-pkill -f "python -m vsynth" 2>/dev/null || true
+pkill -f "python -m (vsynth|catacomb)" 2>/dev/null || true
 # older installs used /opt/vsynth: move it to /opt/catacomb and leave a link so old commands still work
 if [ -d /opt/vsynth ] && [ ! -L /opt/vsynth ] && [ ! -e "$DEST" ]; then
     echo "Moving Catacomb from /opt/vsynth to $DEST ..."
@@ -17,10 +17,20 @@ if [ ! -d "$DEST/venv" ]; then
     exit 1
 fi
 echo "Updating Catacomb in $DEST ..."
+# saved scenes, MIDI map and log lived in .../vsynth folders before 0.1.35: move them over
+for d in share state; do
+    if [ -d "$HOME/.local/$d/vsynth" ] && [ ! -L "$HOME/.local/$d/vsynth" ] && [ ! -e "$HOME/.local/$d/catacomb" ]; then
+        mv "$HOME/.local/$d/vsynth" "$HOME/.local/$d/catacomb" && ln -s "$HOME/.local/$d/catacomb" "$HOME/.local/$d/vsynth"
+    fi
+done
+
 pkill -f "$DEST/run.sh" 2>/dev/null || true
-pkill -f "python -m vsynth" 2>/dev/null || true
+pkill -f "python -m catacomb" 2>/dev/null || true
 sleep 1
-cp -r "$SRC/vsynth/." "$DEST/vsynth/"
+# the code folder was called vsynth before 0.1.35
+rm -rf "$DEST/vsynth"
+mkdir -p "$DEST/catacomb"
+cp -r "$SRC/catacomb/." "$DEST/catacomb/"
 for f in run.sh install.sh uninstall.sh update.sh desktop-icon.sh kiosk.sh kiosk-session.sh bootsplash.sh config.toml README.md MIDI_MAP.md; do
     [ -f "$SRC/$f" ] && cp "$SRC/$f" "$DEST/$f"
 done
@@ -41,5 +51,5 @@ if [ -f "$BOOTCFG" ] && grep -Eq '^render_width = (1280|1920)$' "$BOOTCFG"; then
 fi
 # 0.1.30: the splash lasts 8 s (it was 2 s)
 if [ -f "$BOOTCFG" ] && grep -Eq "^splash_time = 2(\.0)?( .*)?$" "$BOOTCFG"; then sudo sed -i -E "s/^splash_time = 2(\.0)?/splash_time = 8.0/" "$BOOTCFG"; fi
-echo "Catacomb updated to version $(grep -o '[0-9.]*' "$DEST/vsynth/__init__.py" | tail -1). Starting the synth..."
+echo "Catacomb updated to version $(grep -o '[0-9.]*' "$DEST/catacomb/__init__.py" | tail -1). Starting the synth..."
 nohup "$DEST/run.sh" >/dev/null 2>&1 &

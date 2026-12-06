@@ -129,7 +129,7 @@ The mixer's A, B and underlay inputs can each be cam A, cam B, the oscillators, 
   To use your own pads instead, open a page, hold MAP and hit a pad: that pad now opens that page.
   Notes 0 to 25 never fire the envelope; every other note does.
 - MIDI learn (Enter) also works: press Enter, then move a knob.
-- Your mappings are saved right away (`~/.local/share/vsynth/midi_map.json`) and stay the same when
+- Your mappings are saved right away (`~/.local/share/catacomb/midi_map.json`) and stay the same when
   you change scenes. Shift+M goes back to the default chart.
 - Knob moves glide over about 25 ms, so 7-bit CC steps don't show as jumps.
 - After a scene loads, knobs use soft takeover: a parameter only moves once the knob passes its value.
@@ -171,7 +171,7 @@ MC1 to MC4 = macros, ABR / AMO / AHU = cam A brightness / motion / hue, BBR / BM
 
 1 Camera tunnel, 2 Cross key (two cameras key each other out), 3 Camera bends oscillators,
 4 Glitch kaleido (sequencer running), 5 Oscillator web. Slots 6 to 8 are empty.
-Scenes are stored in `~/.local/share/vsynth/scenes`.
+Scenes are stored in `~/.local/share/catacomb/scenes`.
 
 ## Splash picture
 
@@ -213,9 +213,9 @@ If the screen ever stays on a login page, log in as synth / synth and run the "o
   so more light also helps.
 - **Desktop icon:** the updater adds a Catacomb icon to the desktop and the menu (Sound & Video).
   To add it by hand: `bash /opt/catacomb/desktop-icon.sh`
-- **Log file:** `~/.local/state/vsynth/vsynth.log`
+- **Log file:** `~/.local/state/catacomb/catacomb.log`
 - **Run it by hand** (after quitting with Esc twice): `/opt/catacomb/run.sh`
-- **Test without screens:** `cd /opt/catacomb && venv/bin/python -m vsynth --headless 60` saves PNGs.
+- **Test without screens:** `cd /opt/catacomb && venv/bin/python -m catacomb --headless 60` saves PNGs.
 - **Remove it:** `bash /opt/catacomb/uninstall.sh`
 
 ## Not yet checked on a real Pi 5

@@ -83,7 +83,7 @@ class Controller:
         self.bank = app.bank
         self.q = queue.Queue()
         self.cc_map = default_map(self.bank)      # (ch, cc) -> name
-        self.map_file = os.path.expanduser(cfg.get("midi_map_file", "~/.local/share/vsynth/midi_map.json"))
+        self.map_file = os.path.expanduser(cfg.get("midi_map_file", "~/.local/share/catacomb/midi_map.json"))
         self.user_map = {}                         # (ch, cc) -> name, your own mappings (saved)
         self.map_note = None                       # (ch, note) of the MIDI MAP button
         self.map_held = False

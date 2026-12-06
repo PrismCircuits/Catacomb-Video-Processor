@@ -34,9 +34,16 @@ python3 -m venv --system-site-packages "$DEST/venv"
 "$DEST/venv/bin/pip" install --upgrade "moderngl>=5.10" "glfw>=2.7" "python-osc>=1.8"
 
 echo "==> Factory scenes"
-mkdir -p "$HOME/.local/share/vsynth/scenes"
+# saved scenes, MIDI map and log lived in .../vsynth folders before 0.1.35: move them over
+for d in share state; do
+    if [ -d "$HOME/.local/$d/vsynth" ] && [ ! -L "$HOME/.local/$d/vsynth" ] && [ ! -e "$HOME/.local/$d/catacomb" ]; then
+        mv "$HOME/.local/$d/vsynth" "$HOME/.local/$d/catacomb" && ln -s "$HOME/.local/$d/catacomb" "$HOME/.local/$d/vsynth"
+    fi
+done
+
+mkdir -p "$HOME/.local/share/catacomb/scenes"
 for f in "$DEST"/scenes/*.json; do
-    [ -e "$HOME/.local/share/vsynth/scenes/$(basename "$f")" ] || cp "$f" "$HOME/.local/share/vsynth/scenes/"
+    [ -e "$HOME/.local/share/catacomb/scenes/$(basename "$f")" ] || cp "$f" "$HOME/.local/share/catacomb/scenes/"
 done
 
 echo "==> Start at boot"
@@ -57,7 +64,7 @@ sudo usermod -aG video,render,audio "$USER" || true
 
 echo "==> Quick self-test (renders 30 frames without a screen)"
 cd "$DEST" && MESA_GL_VERSION_OVERRIDE=3.3 MESA_GLSL_VERSION_OVERRIDE=330 \
-    "$DEST/venv/bin/python" -m vsynth --headless 30 --out /tmp/catacomb-selftest \
+    "$DEST/venv/bin/python" -m catacomb --headless 30 --out /tmp/catacomb-selftest \
     && echo "Self-test passed." || echo "Self-test failed: see the message above (the synth may still run on screen)."
 
 echo

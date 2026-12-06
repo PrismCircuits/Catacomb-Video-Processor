@@ -10,7 +10,7 @@ PIC=/boot/firmware/catacomb/splash.png
 [ -f "$PIC" ] || PIC=/boot/firmware/catacomb/splash.jpg
 [ -f "$PIC" ] || PIC=/boot/firmware/vsynth/splash.png
 [ -f "$PIC" ] || PIC=/boot/firmware/vsynth/splash.jpg
-[ -f "$PIC" ] || PIC="$DIR/vsynth/assets/splash.jpg"
+[ -f "$PIC" ] || PIC="$DIR/catacomb/assets/splash.jpg"
 if [ ! -f "$THEME/splash.png" ]; then
     echo "This Pi's boot picture isn't where expected ($THEME). Nothing changed."
     exit 1
