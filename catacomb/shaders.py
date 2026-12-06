@@ -250,8 +250,23 @@ out vec4 frag;
 uniform sampler2D t_in;
 uniform float u_disp;
 uniform float wd_disp[5], wd_hue[5];
+uniform vec3 c_xf;        // x, y (-1..1), zoom
+uniform vec2 c_mir;       // mirror (0 off, 1 left-right, 2 top-bottom, 3 both), style (0 reflect, 1 copy)
+float mirror_axis(float v, bool copy) {
+    if (v <= 0.5) return v;
+    return copy ? v - 0.5 : 1.0 - v;
+}
+vec2 cam_frame(vec2 p) {
+    int m = int(c_mir.x + 0.5);
+    bool copy = c_mir.y > 0.5;
+    if (m == 1 || m == 3) p.x = mirror_axis(p.x, copy);
+    if (m == 2 || m == 3) p.y = 1.0 - mirror_axis(1.0 - p.y, copy);   // the top half is the source
+    p = (p - 0.5) / max(c_xf.z, 0.01) + 0.5 - c_xf.xy * 0.5;
+    // past the edge of the camera picture: repeat it, flipped (seamless) or as a copy
+    return copy ? fract(p) : 1.0 - abs(1.0 - mod(p, 2.0));
+}
 void main() {
-    vec2 p = uv;
+    vec2 p = cam_frame(uv);
     float hmod = 0.0;
     if (w_on == 1) {
         float s[5];

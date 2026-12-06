@@ -1,6 +1,6 @@
 # Catacomb: a video synthesizer for Raspberry Pi 5
 
-**Version 0.1.36** · updated 2026-12-06
+**Version 0.1.37** · updated 2026-12-06
 
 Two video oscillators, two live camera inputs, a mixer with keys and cross key, a feedback loop,
 4 LFOs, an 8-slot mod matrix, a 16-step parameter-lock sequencer, and a pixel-by-pixel modulation
@@ -81,9 +81,18 @@ Your saved scenes and MIDI mappings are kept. Installs from before version 0.1.3
 
 ```
 Osc A <-FM-> Osc B -> combine + color ----\
-Cam A -> processing strip A --------------+-> mixer (A, B, underlay) -> feedback loop -> output -> HDMI 1
-Cam B -> processing strip B --------------/                 ^ last frame + strip /        \-> control screen (HDMI 0)
+Cam A -> pos/zoom/mirror + strip A -------+-> mixer (A, B, underlay) -> feedback loop -> output -> HDMI 1
+Cam B -> pos/zoom/mirror + strip B -------/                 ^ last frame + strip /        \-> control screen (HDMI 0)
 ```
+
+**Camera position, zoom and mirror** (top of the *strip cam A* / *strip cam B* pages, all in the
+mod matrix and on MIDI):
+- **x / y:** move the camera picture left/right and up/down.
+- **zoom** (Z): 1 is normal, above 1 zooms in, below 1 zooms out.
+- **mirror:** off, left-right, top-bottom, or both (four-way).
+- **mirstyle:** *reflect* flips the mirrored half for seamless mirroring; *copy* repeats the same
+  image. The same choice fills the edges when you move or zoom out: seamless flipped tiles, or
+  repeated copies.
 
 The mixer's A, B and underlay inputs can each be cam A, cam B, the oscillators, the feedback, or black.
 

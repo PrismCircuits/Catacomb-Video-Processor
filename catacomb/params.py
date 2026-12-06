@@ -19,6 +19,8 @@ XKEY_METRIC = ["hue", "chroma", "rgb"]
 SWAPS = ["rgb", "rbg", "grb", "gbr", "brg", "bgr"]
 FB_MODES = ["mix", "add", "lighten", "difference"]
 MIRRORS = ["off", "horiz", "vert", "quad"]
+CAM_MIRRORS = ["off", "left-right", "top-bottom", "both"]
+MIRROR_STYLES = ["reflect", "copy"]   # reflect = seamless (flipped), copy = the same image repeated
 WEB_SIG = ["luma", "red", "green", "blue", "hue", "sat"]
 WEB_SOURCES = ["oscA", "oscB", "camA", "camB", "fb"]
 WEB_DESTS = ["oscA_freq", "oscA_phase", "oscB_freq", "oscB_phase",
@@ -220,7 +222,21 @@ def _defs():
     for dst in WEB_DESTS:
         for s in WEB_SOURCES:
             d.append(P(f"web_{s}_to_{dst}", -1.0, 1.0, 0.0, group=g))
+    # Added in 0.1.37: camera position, zoom and mirroring. Kept at the end of the list so saved
+    # scenes and mod matrix routings keep pointing at the same parameters; the strip pages
+    # show them first (see ParamBank).
+    for s, label in (("sa", "strip cam A"), ("sb", "strip cam B")):
+        d += [
+            P(f"{s}_x", -1.0, 1.0, 0.0, group=label),
+            P(f"{s}_y", -1.0, 1.0, 0.0, group=label),
+            P(f"{s}_zoom", 0.25, 4.0, 1.0, curve="exp", neutral=1.0, group=label),
+            P(f"{s}_mirror", 0, 3, 0, integer=True, group=label, labels=CAM_MIRRORS),
+            P(f"{s}_mirstyle", 0, 1, 0, integer=True, group=label, labels=MIRROR_STYLES),
+        ]
     return d
+
+
+CAM_GEOMETRY = ("x", "y", "zoom", "mirror", "mirstyle")
 
 
 class ParamBank:
@@ -231,6 +247,9 @@ class ParamBank:
         self.order = [p.name for p in defs]
         self.pages = list(PAGES)
         self.by_page = {pg: [p.name for p in defs if p.group == pg] for pg in self.pages}
+        for pre, pg in (("sa", "strip cam A"), ("sb", "strip cam B")):   # position rows first
+            first = [f"{pre}_{k}" for k in CAM_GEOMETRY]
+            self.by_page[pg] = first + [n for n in self.by_page[pg] if n not in first]
         # mod matrix destinations: every modulatable parameter
         self.mod_dests = ["(none)"] + [p.name for p in defs if p.modulatable]
         for i in range(1, N_MOD_SLOTS + 1):

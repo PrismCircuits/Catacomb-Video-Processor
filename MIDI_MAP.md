@@ -86,6 +86,11 @@ same when you load a scene. Shift+M on the control screen goes back to this char
 | 20 | sa_crush | 0.000 to 1.000 |
 | 21 | sa_disp | 0.000 to 1.000 |
 | 22 | sa_freeze | off / on |
+| 23 | sa_x | -1.000 to 1.000 |
+| 24 | sa_y | -1.000 to 1.000 |
+| 25 | sa_zoom | 0.250 to 4.000 |
+| 26 | sa_mirror | off / left-right / top-bottom / both |
+| 27 | sa_mirstyle | reflect / copy |
 
 ## Channel 4: strip cam B
 
@@ -112,6 +117,11 @@ same when you load a scene. Shift+M on the control screen goes back to this char
 | 20 | sb_crush | 0.000 to 1.000 |
 | 21 | sb_disp | 0.000 to 1.000 |
 | 22 | sb_freeze | off / on |
+| 23 | sb_x | -1.000 to 1.000 |
+| 24 | sb_y | -1.000 to 1.000 |
+| 25 | sb_zoom | 0.250 to 4.000 |
+| 26 | sb_mirror | off / left-right / top-bottom / both |
+| 27 | sb_mirstyle | reflect / copy |
 
 ## Channel 5: strip feedback
 
@@ -204,28 +214,28 @@ same when you load a scene. Shift+M on the control screen goes back to this char
 | CC | Parameter | Range |
 | --- | --- | --- |
 | 1 | mod1_src | off to camB hue |
-| 2 | mod1_dst | (none) to web_fb_to_fb_rot |
+| 2 | mod1_dst | (none) to sb_mirstyle |
 | 3 | mod1_depth | -1.000 to 1.000 |
 | 4 | mod2_src | off to camB hue |
-| 5 | mod2_dst | (none) to web_fb_to_fb_rot |
+| 5 | mod2_dst | (none) to sb_mirstyle |
 | 7 | mod2_depth | -1.000 to 1.000 |
 | 8 | mod3_src | off to camB hue |
-| 9 | mod3_dst | (none) to web_fb_to_fb_rot |
+| 9 | mod3_dst | (none) to sb_mirstyle |
 | 10 | mod3_depth | -1.000 to 1.000 |
 | 11 | mod4_src | off to camB hue |
-| 12 | mod4_dst | (none) to web_fb_to_fb_rot |
+| 12 | mod4_dst | (none) to sb_mirstyle |
 | 13 | mod4_depth | -1.000 to 1.000 |
 | 14 | mod5_src | off to camB hue |
-| 15 | mod5_dst | (none) to web_fb_to_fb_rot |
+| 15 | mod5_dst | (none) to sb_mirstyle |
 | 16 | mod5_depth | -1.000 to 1.000 |
 | 17 | mod6_src | off to camB hue |
-| 18 | mod6_dst | (none) to web_fb_to_fb_rot |
+| 18 | mod6_dst | (none) to sb_mirstyle |
 | 19 | mod6_depth | -1.000 to 1.000 |
 | 20 | mod7_src | off to camB hue |
-| 21 | mod7_dst | (none) to web_fb_to_fb_rot |
+| 21 | mod7_dst | (none) to sb_mirstyle |
 | 22 | mod7_depth | -1.000 to 1.000 |
 | 23 | mod8_src | off to camB hue |
-| 24 | mod8_dst | (none) to web_fb_to_fb_rot |
+| 24 | mod8_dst | (none) to sb_mirstyle |
 | 25 | mod8_depth | -1.000 to 1.000 |
 
 ## Channel 9: web sources, web patch

@@ -21,7 +21,9 @@ CHANNEL_PAGES = {
 }
 
 
-ADDED_LATER = ("color_b_offset", "out_black", "out_black_time")
+ADDED_LATER = ("color_b_offset", "out_black", "out_black_time",
+               "sa_x", "sa_y", "sa_zoom", "sa_mirror", "sa_mirstyle",
+               "sb_x", "sb_y", "sb_zoom", "sb_mirror", "sb_mirstyle")
 
 
 def default_map(bank):

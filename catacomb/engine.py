@@ -212,6 +212,8 @@ class Engine:
             self._web(p, name, v)
             self._strip(p, pre, v)
             setu(p, "u_disp", v[f"{pre}_disp"])
+            setu(p, "c_xf", (v[f"{pre}_x"], v[f"{pre}_y"], v[f"{pre}_zoom"]))
+            setu(p, "c_mir", (v[f"{pre}_mirror"], v[f"{pre}_mirstyle"]))
             setu(p, "u_texel", (1.0 / self.cam_size[0], 1.0 / self.cam_size[1]))
             (self.inputs[i] or self.black).use(0)
             setu(p, "t_in", 0)
