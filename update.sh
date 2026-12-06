@@ -12,6 +12,7 @@ if [ -d /opt/vsynth ] && [ ! -L /opt/vsynth ] && [ ! -e "$DEST" ]; then
     sudo mv /opt/vsynth "$DEST"
     sudo ln -s "$DEST" /opt/vsynth
 fi
+[ -d "$DEST" ] && sudo chown -R "$USER": "$DEST" 2>/dev/null || true
 if [ ! -d "$DEST/venv" ]; then
     echo "Catacomb is not installed in $DEST. Use install.sh instead."
     exit 1
@@ -27,8 +28,11 @@ done
 pkill -f "$DEST/run.sh" 2>/dev/null || true
 pkill -f "python -m catacomb" 2>/dev/null || true
 sleep 1
+# make sure every file in the program folder belongs to you (some could have been left owned by
+# root, e.g. Python's cache files after a run with sudo), so the update can replace them
+sudo chown -R "$USER": "$DEST" 2>/dev/null || true
 # the code folder was called vsynth before 0.1.35
-rm -rf "$DEST/vsynth"
+sudo rm -rf "$DEST/vsynth"
 mkdir -p "$DEST/catacomb"
 cp -r "$SRC/catacomb/." "$DEST/catacomb/"
 for f in run.sh install.sh uninstall.sh update.sh desktop-icon.sh kiosk.sh kiosk-session.sh bootsplash.sh config.toml README.md MIDI_MAP.md VERSION.txt; do

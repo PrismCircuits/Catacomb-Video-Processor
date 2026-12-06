@@ -1,6 +1,6 @@
 # Catacomb: a video synthesizer for Raspberry Pi 5
 
-**Version 0.1.37** · updated 2026-12-06
+**Version 0.1.38** · updated 2026-12-06
 
 Two video oscillators, two live camera inputs, a mixer with keys and cross key, a feedback loop,
 4 LFOs, an 8-slot mod matrix, a 16-step parameter-lock sequencer, and a pixel-by-pixel modulation
