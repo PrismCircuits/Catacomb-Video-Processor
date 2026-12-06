@@ -35,12 +35,13 @@ sudo reboot
 
 ### Option B: copy it onto the SD card
 
-1. Unzip `catacomb.zip` on your computer. Put the SD card in the computer: a drive called `bootfs`
-   appears. Copy the whole `catacomb` folder onto it, so you have `bootfs/catacomb/install.sh`.
+1. Unzip `catacomb-<version>.zip` on your computer (for example `catacomb-0.1.36.zip`). Put the SD
+   card in the computer: a drive called `bootfs` appears. Copy the whole `catacomb-<version>` folder
+   onto it, so you have for example `bootfs/catacomb-0.1.36/install.sh`.
 2. Put the card in the Pi, start it, open *Terminal* and type:
 
 ```
-bash /boot/firmware/catacomb/install.sh
+bash /boot/firmware/catacomb-*/install.sh
 sudo reboot
 ```
 
@@ -50,9 +51,8 @@ icon to the desktop and menu, and makes Catacomb start by itself about 20 to 30 
 
 ## Settings
 
-The settings file is `/opt/catacomb/config.toml`. If you put a `catacomb` folder with a
-`config.toml` on the SD card's `bootfs` drive (`/boot/firmware/catacomb/config.toml` on the Pi),
-that one is used instead, and you can edit it from any computer. It sets which port is which,
+The settings file is `/opt/catacomb/config.toml`. If the SD card's `bootfs` drive has a
+`catacomb` (or `catacomb-<version>`) folder with a `config.toml` in it, that one is used instead, and you can edit it from any computer. It sets which port is which,
 the render size, which camera goes to input A and B, the MIDI notes, and more.
 
 ## Update

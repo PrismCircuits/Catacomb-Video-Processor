@@ -20,7 +20,9 @@ from .sources import open_sources
 from .ui import ControlUI, gl_layout, meters
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-CONFIG_PATHS = ["/boot/firmware/catacomb/config.toml", "/boot/firmware/vsynth/config.toml", os.path.expanduser("~/.config/catacomb/config.toml"),
+import glob as _glob
+CONFIG_PATHS = ["/boot/firmware/catacomb/config.toml",
+                *sorted(_glob.glob("/boot/firmware/catacomb-*/config.toml"), reverse=True), "/boot/firmware/vsynth/config.toml", os.path.expanduser("~/.config/catacomb/config.toml"),
                 os.path.expanduser("~/.config/vsynth/config.toml"),
                 os.path.join(HERE, "..", "config.toml")]
 # 3-letter names shown next to a parameter for each mod matrix source routed to it
@@ -515,6 +517,23 @@ SPLASH_PATHS = ["/boot/firmware/catacomb/splash.png", "/boot/firmware/catacomb/s
                 os.path.join(HERE, "assets", "splash.jpg")]
 
 
+def stamp_version(im):
+    """Write the version number in the bottom-right corner of the splash picture."""
+    from PIL import ImageDraw
+    from . import __version__
+    from .ui import _font
+    w, h = im.size
+    f = _font(max(14, h // 30), bold=True)
+    text = f"v{__version__}"
+    d = ImageDraw.Draw(im)
+    x0, y0, x1, y1 = d.textbbox((0, 0), text, font=f)
+    x, y = w - (x1 - x0) - w // 40, h - (y1 - y0) - h // 28
+    for dx, dy in ((2, 2), (1, 1), (-1, 1), (1, -1)):        # soft dark outline
+        d.text((x + dx - x0, y + dy - y0), text, font=f, fill=(15, 5, 15))
+    d.text((x - x0, y - y0), text, font=f, fill=(245, 232, 210))
+    return im
+
+
 def load_splash(ctx, cfg):
     """The start-up picture as a texture, or None. A splash.png/.jpg in the boot folder's
     catacomb (or older vsynth) folder replaces the built-in one."""
@@ -524,7 +543,10 @@ def load_splash(ctx, cfg):
     for path in [cfg.get("splash_image")] + SPLASH_PATHS:
         if path and os.path.exists(path):
             try:
-                im = Image.open(path).convert("RGB").transpose(Image.FLIP_TOP_BOTTOM)
+                im = Image.open(path).convert("RGB")
+                if cfg.get("splash_version", True):
+                    im = stamp_version(im)
+                im = im.transpose(Image.FLIP_TOP_BOTTOM)
                 tex = ctx.texture(im.size, 3, im.tobytes())
                 tex.filter = (moderngl.LINEAR, moderngl.LINEAR)
                 return tex

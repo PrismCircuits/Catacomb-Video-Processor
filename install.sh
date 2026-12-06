@@ -1,7 +1,7 @@
 #!/bin/bash
 # Installs Catacomb on Raspberry Pi OS (64-bit, with desktop) and makes it start at boot.
 # Run once, from the Pi, with an internet connection, from wherever the catacomb folder is:
-#   bash /boot/firmware/catacomb/install.sh      (copied onto the SD card)
+#   bash /boot/firmware/catacomb-<version>/install.sh   (copied onto the SD card)
 #   bash $HOME/catacomb/install.sh               (downloaded with git clone)
 set -e
 if [ "$(id -u)" -eq 0 ]; then
